@@ -1,6 +1,6 @@
-name: Verificación
+name: CI/CD
 
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
@@ -20,3 +20,67 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm audit --audit-level=high
+
+  deploy:
+    needs: verify
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      vars.RENDER_SERVICE_ID != '' && vars.PUBLIC_API_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.pages-deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    env:
+      PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/configure-pages@v6
+        id: pages
+      - run: npm ci
+      - name: Compilar frontend para Pages
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          VITE_API_URL: ${{ vars.PUBLIC_API_URL }}
+        run: npm run build -w frontend -- --base "${PAGES_BASE_PATH%/}/"
+      - name: Comprobar la revisión de main
+        run: |
+          main_sha="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$main_sha" != "$GITHUB_SHA" ]]; then
+            echo "::error::Main avanzó. Despliega su revisión más reciente."
+            exit 1
+          fi
+      - name: Desplegar el commit validado en Render
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+        run: node scripts/deploy-render.js
+      - name: Verificar API antes de publicar
+        env:
+          PUBLIC_FRONTEND_ORIGIN: ${{ steps.pages.outputs.origin }}
+        run: node scripts/check-deployment.js
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist
+      - uses: actions/deploy-pages@v5
+        id: pages-deploy
+      - name: Verificar la publicación
+        env:
+          PUBLIC_FRONTEND_ORIGIN: ${{ steps.pages.outputs.origin }}
+          PUBLIC_FRONTEND_URL: ${{ steps.pages-deploy.outputs.page_url }}
+        run: node scripts/check-deployment.js
