@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: candidate-directory-api
+    runtime: node
+    plan: free
+    branch: main
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run start -w backend
+    healthCheckPath: /candidates
+    envVars:
+      - key: NODE_VERSION
+        value: 24.13.1
+      - key: FRONTEND_ORIGINS
+        value: https://sebasgomezg.github.io

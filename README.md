@@ -1,5 +1,7 @@
 # Directorio de candidatos
 
+[![CI/CD](https://github.com/sebasgomezg/candidate-directory-fullstack/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sebasgomezg/candidate-directory-fullstack/actions/workflows/ci.yml)
+
 Aplicación web de una sola pantalla para consultar y registrar candidatos. La API inicia con Ana y Luis y conserva los registros nuevos en memoria hasta que se reinicia el backend.
 
 ## Vista previa
@@ -52,12 +54,20 @@ npm run build
 npm audit
 ```
 
-GitHub Actions verifica la instalación, el análisis estático, las pruebas y la compilación en cada push y pull request.
+GitHub Actions ejecuta `npm ci`, ESLint, las pruebas, el build y `npm audit --audit-level=high` en cada push y pull request. Las vulnerabilidades altas o críticas bloquean el pipeline.
 
 ## Decisiones técnicas
 
 Express sirve la API y valida el nombre antes de asignar un ID. CORS permite los orígenes configurados. React y Vite mantienen una sola pantalla con CSS y un cliente Fetch separado de los componentes. Tras confirmar un alta, la pantalla vuelve a consultar la API para actualizar el listado y el contador. Lucide aporta iconos y Manrope se sirve con los recursos locales del frontend. npm workspaces permite instalar desde la raíz con un solo archivo de bloqueo.
 
-## Despliegue
+## CI/CD y despliegue
 
-Para desplegar, sirve `frontend/dist` como sitio estático y ejecuta Express con `npm run start -w backend`. Define `VITE_API_URL` antes de compilar y configura `FRONTEND_ORIGINS` con el origen del sitio. El almacenamiento vive en un solo proceso, por lo que reiniciar el backend restablece los datos iniciales.
+GitHub Pages sirve el frontend estático y Render Free aloja Express. Con CI aprobado en `main`, el pipeline compila Vite con la ruta de Pages y `PUBLIC_API_URL`, despliega ese mismo commit en Render y publica el artefacto cuando la API responde con el CORS esperado. Después comprueba Pages, el listado y el preflight de alta mediante solicitudes de solo lectura (`GET` y `OPTIONS`).
+
+### Activación inicial
+
+1. En [Render](https://dashboard.render.com/), selecciona **New → Blueprint**, conecta este repositorio y revisa `render.yaml` antes de aplicarlo desde un `main` con CI aprobado. El Blueprint crea un servicio Web **Free** con **Auto-Deploy Off**. Mantén la raíz del repositorio para que Render pueda usar el lockfile del monorepo. Render asigna `PORT` y el Blueprint autoriza el origen de Pages.
+2. En GitHub, verifica que **Settings → Pages → Source** esté en **GitHub Actions**. En **Settings → Secrets and variables → Actions → Variables**, crea `RENDER_SERVICE_ID` con el ID `srv-…` y `PUBLIC_API_URL` con la URL HTTPS que muestra Render, sin añadir `/candidates`.
+3. En Render, crea una clave del workspace con **Services → Read** y **Deploys → Run**. Guárdala como `RENDER_API_KEY` en **GitHub → Settings → Environments → github-pages → Environment secrets**. Luego ejecuta **Actions → CI/CD → Run workflow** sobre `main`. Esa ejecución vuelve a pasar por CI.
+
+El listado vive en memoria y vuelve a Ana y Luis cuando el backend se reinicia o se despliega. Render Free también puede suspender el proceso por inactividad. Si la primera consulta tras un periodo sin tráfico agota su tiempo de espera, espera a que la API arranque y pulsa **Reintentar**. Usa solo nombres ficticios en la demostración.
