@@ -6,7 +6,7 @@ export default [
   { ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**'] },
   js.configs.recommended,
   {
-    files: ['**/*.js'],
+    files: ['*.js', 'backend/**/*.js', 'frontend/vite.config.js'],
     languageOptions: { globals: globals.node },
     rules: { 'no-unused-vars': ['error', { argsIgnorePattern: '^_' }] },
   },

@@ -4,7 +4,7 @@ Aplicación web de una sola pantalla para consultar y registrar candidatos. La A
 
 ## Ejecución local
 
-Necesitas Git, Node.js 22.12+ de la serie 22 o Node.js 24+, y npm.
+Necesitas Git, Node.js 22.13+ de la serie 22 o Node.js 24+, y npm.
 
 ```bash
 git clone https://github.com/sebasgomezg/candidate-directory-fullstack.git
@@ -15,7 +15,7 @@ npm run dev
 
 Abre [http://localhost:5173](http://localhost:5173). La API queda disponible en [http://localhost:3000/candidates](http://localhost:3000/candidates).
 
-Para iniciar los servicios por separado, ejecuta uno de estos comandos en cada terminal desde la raíz:
+Para iniciar los servicios por separado, ejecuta un comando en cada terminal desde la raíz.
 
 ```bash
 npm run dev:backend

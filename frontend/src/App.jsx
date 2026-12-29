@@ -15,22 +15,28 @@ export function App() {
   const [notice, setNotice] = useState('');
   const saving = useRef(false);
 
-  const loadCandidates = useCallback(async ({ signal, afterSave = false } = {}) => {
+  const loadCandidates = useCallback(({ signal, afterSave = false } = {}) => {
+    return getCandidates(signal)
+      .then((items) => {
+        if (!signal?.aborted) setCandidates(items);
+      })
+      .catch(() => {
+        if (!signal?.aborted) {
+          setListError(afterSave
+            ? 'El candidato se guardó, pero no se pudo actualizar la lista.'
+            : 'No se pudo consultar el directorio. Comprueba tu conexión e inténtalo de nuevo.');
+        }
+      })
+      .finally(() => {
+        if (!signal?.aborted) setIsLoading(false);
+      });
+  }, []);
+
+  function refreshCandidates(options) {
     setIsLoading(true);
     setListError('');
-    try {
-      const items = await getCandidates(signal);
-      if (!signal?.aborted) setCandidates(items);
-    } catch {
-      if (!signal?.aborted) {
-        setListError(afterSave
-          ? 'El candidato se guardó, pero no se pudo actualizar la lista.'
-          : 'No se pudo consultar el directorio. Comprueba tu conexión e inténtalo de nuevo.');
-      }
-    } finally {
-      if (!signal?.aborted) setIsLoading(false);
-    }
-  }, []);
+    return loadCandidates(options);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -52,13 +58,13 @@ export function App() {
       await addCandidate(trimmedName);
       setName('');
       setNotice(`${trimmedName} se agregó al directorio.`);
-      await loadCandidates({ afterSave: true });
+      await refreshCandidates({ afterSave: true });
     } catch (error) {
       if (error instanceof CandidateApiError) {
         setFormError(error.message);
       } else {
         setFormError('No se pudo confirmar el registro. Revisa la lista antes de volver a enviar el nombre.');
-        await loadCandidates();
+        await refreshCandidates();
       }
     } finally {
       saving.current = false;
@@ -109,7 +115,7 @@ export function App() {
             error={listError}
             isLoading={isLoading}
             isSaving={isSaving}
-            onRetry={() => loadCandidates()}
+            onRetry={() => refreshCandidates()}
           />
 
           <section className="panel add-panel" aria-labelledby="add-title">
