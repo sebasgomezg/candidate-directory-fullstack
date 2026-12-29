@@ -4,6 +4,8 @@
 
 Aplicación web de una sola pantalla para consultar y registrar candidatos. La API inicia con Ana y Luis y conserva los registros nuevos en memoria hasta que se reinicia el backend.
 
+[Abrir la demostración](https://sebasgomezg.github.io/candidate-directory-fullstack/) · [Consultar la API pública](https://candidate-directory-api.onrender.com/candidates)
+
 ## Vista previa
 
 ![Directorio en escritorio con tres candidatos y confirmación del alta de Valeria Ejemplo](docs/directorio-escritorio.png)
