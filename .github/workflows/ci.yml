@@ -27,6 +27,7 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      vars.PUBLISH_DEMO == 'true' &&
       vars.RENDER_SERVICE_ID != '' && vars.PUBLIC_API_URL != ''
     runs-on: ubuntu-latest
     timeout-minutes: 20

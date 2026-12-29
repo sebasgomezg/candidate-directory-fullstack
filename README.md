@@ -66,8 +66,9 @@ GitHub Pages sirve el frontend estático y Render Free aloja Express. Con CI apr
 
 ### Activación inicial
 
-1. En [Render](https://dashboard.render.com/), selecciona **New → Blueprint**, conecta este repositorio y revisa `render.yaml` antes de aplicarlo desde un `main` con CI aprobado. El Blueprint crea un servicio Web **Free** con **Auto-Deploy Off**. Mantén la raíz del repositorio para que Render pueda usar el lockfile del monorepo. Render asigna `PORT` y el Blueprint autoriza el origen de Pages.
+1. En [Render](https://dashboard.render.com/), selecciona **New → Blueprint** y usa la URL pública del repositorio. Revisa `render.yaml` antes de aplicarlo desde un `main` con CI aprobado. El Blueprint crea un servicio Web **Free** con **Auto-Deploy Off**. En **Blueprint → Settings**, deja también **Auto Sync** en **No**. Render asigna `PORT` y el Blueprint autoriza el origen de Pages.
 2. En GitHub, verifica que **Settings → Pages → Source** esté en **GitHub Actions**. En **Settings → Secrets and variables → Actions → Variables**, crea `RENDER_SERVICE_ID` con el ID `srv-…` y `PUBLIC_API_URL` con la URL HTTPS que muestra Render, sin añadir `/candidates`.
-3. En Render, crea una clave del workspace con **Services → Read** y **Deploys → Run**. Guárdala como `RENDER_API_KEY` en **GitHub → Settings → Environments → github-pages → Environment secrets**. Luego ejecuta **Actions → CI/CD → Run workflow** sobre `main`. Esa ejecución vuelve a pasar por CI.
+3. En Render, crea una clave del workspace con **Services → Read** y **Deploys → Run**. Guárdala como `RENDER_API_KEY` en **GitHub → Settings → Environments → github-pages → Environment secrets**.
+4. Crea la variable de repositorio `PUBLISH_DEMO` con valor `true` para habilitar las publicaciones. Luego ejecuta **Actions → CI/CD → Run workflow** sobre `main`. Esa ejecución vuelve a pasar por CI.
 
 El listado vive en memoria y vuelve a Ana y Luis cuando el backend se reinicia o se despliega. Render Free también puede suspender el proceso por inactividad. Si la primera consulta tras un periodo sin tráfico agota su tiempo de espera, espera a que la API arranque y pulsa **Reintentar**. Usa solo nombres ficticios en la demostración.
